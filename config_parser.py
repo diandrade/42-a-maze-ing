@@ -1,16 +1,21 @@
+"""Leitura e validação do arquivo de configuração do A-Maze-ing."""
+
+import sys
 from dataclasses import dataclass
 
-MANDATORY_KEYS = (
-    "WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT",
-)
+from mazegen import MazeGenerator
+
+REQUIRED = ("WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT")
 
 
 class ConfigError(Exception):
-    pass
+    """Erro encontrado na configuração."""
 
 
-@dataclass(frozen=True)
+@dataclass
 class MazeConfig:
+    """Configuração já convertida e validada."""
+
     width: int
     height: int
     entry: tuple[int, int]
@@ -18,71 +23,100 @@ class MazeConfig:
     output_file: str
     perfect: bool
     seed: int | None = None
+    algorithm: str = "dfs"
 
 
-def read_pairs(path: str) -> dict[str, str]:
+def read_pairs(filename: str) -> dict[str, str]:
+    """Lê as linhas KEY=VALUE, ignorando comentários e linhas vazias."""
     pairs: dict[str, str] = {}
     try:
-        with open(path, encoding="utf-8") as file:
-            for number, raw in enumerate(file, start=1):
-                line = raw.strip()
+        with open(filename, "r", encoding="utf-8") as file:
+            for number, line in enumerate(file, start=1):
+                line = line.strip()
                 if not line or line.startswith("#"):
                     continue
                 key, separator, value = line.partition("=")
                 key, value = key.strip(), value.strip()
                 if not separator or not key or not value:
-                    raise ConfigError(f"Line {number}: expected KEY=VALUE")
+                    raise ConfigError(f"linha {number}: use KEY=VALUE")
                 if key in pairs:
-                    raise ConfigError(f"Line {number}: duplicate key {key}")
+                    raise ConfigError(f"linha {number}: {key} repetida")
                 pairs[key] = value
     except (OSError, UnicodeDecodeError) as error:
-        raise ConfigError(f"Cannot read '{path}': {error}") from error
+        raise ConfigError(f"não foi possível ler: {error}") from error
     return pairs
 
 
-def parse_int(key: str, value: str) -> int:
+def to_int(key: str, value: str) -> int:
+    """Converte um texto para inteiro."""
     try:
         return int(value)
     except ValueError:
-        raise ConfigError(f"{key}: '{value}' is not an integer") from None
+        raise ConfigError(f"{key} deve ser um número inteiro") from None
 
 
-def parse_point(key: str, value: str) -> tuple[int, int]:
+def to_point(key: str, value: str, width: int, height: int) -> tuple[int, int]:
+    """Converte 'x,y' e confere se o ponto está dentro do labirinto."""
     parts = value.split(",")
     if len(parts) != 2:
-        raise ConfigError(f"{key}: expected x,y but got '{value}'")
-    return parse_int(key, parts[0]), parse_int(key, parts[1])
+        raise ConfigError(f"{key} deve estar no formato x,y")
+    x, y = to_int(key, parts[0]), to_int(key, parts[1])
+    if not (0 <= x < width and 0 <= y < height):
+        raise ConfigError(f"{key} está fora do labirinto")
+    return x, y
 
 
-def parse_bool(key: str, value: str) -> bool:
-    options = {"true": True, "false": False}
-    if value.lower() not in options:
-        raise ConfigError(f"{key}: expected True or False, got '{value}'")
-    return options[value.lower()]
+def load_config(filename: str) -> MazeConfig:
+    """Carrega e valida a configuração.
 
+    Raises:
+        ConfigError: se o arquivo ou algum valor for inválido.
+    """
+    pairs = read_pairs(filename)
 
-def load_config(path: str) -> MazeConfig:
-    pairs = read_pairs(path)
-    missing = [key for key in MANDATORY_KEYS if key not in pairs]
+    missing = [key for key in REQUIRED if key not in pairs]
     if missing:
-        raise ConfigError(f"Missing keys: {', '.join(missing)}")
+        raise ConfigError(f"chaves ausentes: {', '.join(missing)}")
 
-    seed = pairs.get("SEED")
-    config = MazeConfig(
-        width=parse_int("WIDTH", pairs["WIDTH"]),
-        height=parse_int("HEIGHT", pairs["HEIGHT"]),
-        entry=parse_point("ENTRY", pairs["ENTRY"]),
-        exit=parse_point("EXIT", pairs["EXIT"]),
-        output_file=pairs["OUTPUT_FILE"],
-        perfect=parse_bool("PERFECT", pairs["PERFECT"]),
-        seed=None if seed is None else parse_int("SEED", seed),
-    )
+    width = to_int("WIDTH", pairs["WIDTH"])
+    height = to_int("HEIGHT", pairs["HEIGHT"])
+    if width <= 0 or height <= 0:
+        raise ConfigError("WIDTH e HEIGHT devem ser maiores que zero")
 
-    if config.width <= 0 or config.height <= 0:
-        raise ConfigError("WIDTH and HEIGHT must be positive")
-    for name, (x, y) in (("ENTRY", config.entry), ("EXIT", config.exit)):
-        if not (0 <= x < config.width and 0 <= y < config.height):
-            raise ConfigError(f"{name} ({x},{y}) is outside the maze")
-    if config.entry == config.exit:
-        raise ConfigError("ENTRY and EXIT must be different")
-    return config
+    entry = to_point("ENTRY", pairs["ENTRY"], width, height)
+    exit_point = to_point("EXIT", pairs["EXIT"], width, height)
+    if entry == exit_point:
+        raise ConfigError("ENTRY e EXIT devem ser diferentes")
+
+    perfect = pairs["PERFECT"].lower()
+    if perfect not in ("true", "false"):
+        raise ConfigError("PERFECT deve ser True ou False")
+
+    seed = to_int("SEED", pairs["SEED"]) if "SEED" in pairs else None
+
+    algorithm = pairs.get("ALGORITHM", "dfs").lower()
+    if algorithm not in MazeGenerator.ALGORITHMS:
+        raise ConfigError(
+            "ALGORITHM deve ser: " + ", ".join(MazeGenerator.ALGORITHMS)
+        )
+
+    return MazeConfig(width, height, entry, exit_point,
+                      pairs["OUTPUT_FILE"], perfect == "true", seed,
+                      algorithm)
+
+
+def main() -> int:
+    """Testa o parser pela linha de comando."""
+    if len(sys.argv) != 2:
+        print("Uso: python3 config_parser.py config.txt", file=sys.stderr)
+        return 1
+    try:
+        print(load_config(sys.argv[1]))
+    except ConfigError as error:
+        print(f"Erro de configuração: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

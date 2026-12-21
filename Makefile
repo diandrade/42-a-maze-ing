@@ -1,11 +1,11 @@
-PYTHON ?= python3
-CONFIG ?= config.txt
-EXCLUDE = .venv,venv,__pycache__,.git,build,dist
+PYTHON = python3
+CONFIG = config.txt
 
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run debug clean lint lint-strict build
 
 install:
-	$(PYTHON) -m pip install flake8 mypy
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install flake8 mypy build
 
 run:
 	$(PYTHON) a_maze_ing.py $(CONFIG)
@@ -14,12 +14,18 @@ debug:
 	$(PYTHON) -m pdb a_maze_ing.py $(CONFIG)
 
 clean:
-	find . -type d \( -name __pycache__ -o -name .mypy_cache -o -name .pytest_cache \) -prune -exec rm -rf {} +
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+	rm -rf .mypy_cache .pytest_cache build dist *.egg-info
 
 lint:
-	$(PYTHON) -m flake8 . --exclude=$(EXCLUDE)
-	$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	flake8 .
+	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	$(PYTHON) -m flake8 . --exclude=$(EXCLUDE)
-	$(PYTHON) -m mypy . --strict
+	flake8 .
+	mypy . --strict
+
+build:
+	$(PYTHON) -m build
+	cp dist/mazegen-*.whl .
+	rm -rf build dist *.egg-info
