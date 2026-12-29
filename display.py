@@ -23,17 +23,7 @@ def render(
     wall_index: int,
     pattern_index: int,
 ) -> str:
-    """Build an ANSI colored picture of the maze.
-
-    Args:
-        generator: A generated maze.
-        show_path: Whether the shortest path must be drawn.
-        wall_index: Index into WALL_COLORS.
-        pattern_index: Index into PATTERN_COLORS.
-
-    Returns:
-        The multi-line string to print.
-    """
+    """Build an ANSI colored picture of the maze."""
     walls = generator.walls
     width, height = generator.width, generator.height
     pattern = generator.pattern_cells

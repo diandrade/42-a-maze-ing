@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by <login1>[, <login2>].*
+*This project has been created as part of the 42 curriculum by dieandra, marbelas.*
 
 # A-Maze-ing
 
@@ -121,10 +121,52 @@ Build the package from the sources: `make install && make build`.
 
 ## Team and project management
 
-- Roles: <to fill in: who did what>
-- Planning: <anticipated planning and how it evolved>
-- What worked well / what could be improved: <to fill in>
-- Tools: Git, flake8, mypy, python-build, Claude (AI assistant)
+### Roles
+
+- **dieandra**: designed and chose the maze generation algorithms
+  (recursive backtracker, randomized Prim, braiding for the playable mode).
+- **marbelas**: designed and implemented the configuration parsing and
+  validation.
+- **Both**: defined together the overall structure of the project, including
+  the choice of algorithms and the modularization of the code (standalone
+  `mazegen` package, configuration parser, display, main program).
+
+### Planning
+
+We planned to develop the project as a pair in **2 to 3 weeks**, leaving
+enough margin to finish everything without rushing.
+
+| Period | Anticipated work |
+|---|---|
+| Week 1 | Reading the subject, defining the structure and modules together, researching algorithms, configuration parsing. |
+| Week 2 | Generator (DFS, Prim, braiding), "42" pattern, shortest path, output file format. |
+| Week 3 | Display and menu, packaging, README, linting, cross-review and defense preparation. |
+
+The third week was kept as a buffer for tests, fixes and peer review, so that
+each of us could explain the whole project and not only our own part.
+
+### What worked well
+
+- Designing the structure and the modules together before coding, which made
+  the split between algorithms and parsing clear.
+- Keeping the generator independent from the parser and the display, so each
+  part could be developed and tested on its own.
+- Reviewing each other's work, in line with the peer-learning approach of the
+  subject.
+
+### What could be improved
+
+- **Task division:** split the work into smaller, more balanced tasks, with
+  clear owners and deadlines, so that nobody waits for the other.
+- **Time management:** set intermediate milestones and check progress
+  regularly (for example, weekly), instead of relying only on the final
+  deadline.
+- Share knowledge earlier, so both members master every part of the code
+  long before the defense.
+
+### Tools
+
+Git, flake8, mypy, python-build, and Claude (AI assistant, see Resources).
 
 ## Advanced features
 

@@ -67,11 +67,7 @@ def to_point(key: str, value: str, width: int, height: int) -> tuple[int, int]:
 
 
 def load_config(filename: str) -> MazeConfig:
-    """Carrega e valida a configuração.
-
-    Raises:
-        ConfigError: se o arquivo ou algum valor for inválido.
-    """
+    """Carrega e valida a configuração."""
     pairs = read_pairs(filename)
 
     missing = [key for key in REQUIRED if key not in pairs]

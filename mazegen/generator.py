@@ -9,22 +9,8 @@ Cell = tuple[int, int]
 class MazeGenerator:
     """Generate mazes stored as a grid of wall bitmasks.
 
-    Every cell is an integer in which a set bit means a closed wall:
-    bit 0 = North, bit 1 = East, bit 2 = South, bit 3 = West.
-    Coordinates are (x, y) with (0, 0) at the top-left corner.
-
-    Args:
-        width: Number of columns.
-        height: Number of rows.
-        entry: Entry cell (x, y).
-        exit_point: Exit cell (x, y). Defaults to the bottom-right cell.
-        perfect: True for a single path between any two cells, False
-            for a loop-rich board without dead-ends (Pac-Man like).
-        seed: Seed for reproducible mazes. Random when None.
-        algorithm: "dfs" (recursive backtracker) or "prim".
-
-    Raises:
-        ValueError: If any parameter is invalid.
+    A set bit means a closed wall: bit 0 = North, 1 = East, 2 = South,
+    3 = West. Coordinates are (x, y) with (0, 0) at the top-left.
     """
 
     NORTH = 1

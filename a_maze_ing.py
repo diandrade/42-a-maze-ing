@@ -19,11 +19,7 @@ MENU = (
 
 
 def save_output(generator: MazeGenerator, filename: str) -> str | None:
-    """Write the maze to a file.
-
-    Returns:
-        An error message, or None when the file was written.
-    """
+    """Write the maze to a file."""
     try:
         with open(filename, "w", encoding="utf-8") as file:
             file.write(generator.to_output())
